@@ -188,6 +188,18 @@ input[type="range"] {
     margin: 6px 0 0;
 }
 
+/* Explanation box under the soil type drop-down */
+.soil-info {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--text);
+    background: #F1EADC;
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
 .floor-details {
     margin-top: 16px;
 }
@@ -439,4 +451,25 @@ td input {
     .grid4 {
         grid-template-columns: 1fr 1fr;
     }
+}
+
+/* ---------- 13. SITE DETAILS: INFO LINES AND TABLES ---------- */
+.field .hint {
+    font-weight: 400;
+}
+
+/* info lines under the boxes: normal weight */
+.info-title {
+    font-weight: 700;
+    color: var(--navy);
+    margin: 16px 0 6px;
+}
+
+.info-table {
+    margin-bottom: 4px;
+}
+
+.info-table th,
+.info-table td {
+    font-size: 0.9rem;
 }

@@ -93,25 +93,111 @@
                 <label class="field">
                     Soil type at the site
                     <select id="soil">
-                        <option value="hard">Hard soil / rock (Type I)</option>
-                        <option value="medium" selected>Medium / stiff soil (Type II)</option>
-                        <option value="soft">Soft soil (Type III)</option>
+                        <option value="hard">Hard soil / rock (Type I) · 2.50–10 Hz</option>
+                        <option value="medium" selected>Medium / stiff soil (Type II) · 1.82–10 Hz</option>
+                        <option value="soft">Soft soil (Type III) · 1.49–10 Hz</option>
                     </select>
+                    <!-- Explanation of the chosen soil type (filled in by script.js) -->
+                    <span id="soilInfo" class="soil-info"></span>
                 </label>
                 <label class="field">
                     Seismic zone of your city
                     <select id="zone">
-                        <option value="II">Zone II – Low</option>
-                        <option value="III" selected>Zone III – Moderate</option>
-                        <option value="IV">Zone IV – Severe</option>
-                        <option value="V">Zone V – Very severe</option>
+                        <option value="II">Zone II – Low (Z = 0.10)</option>
+                        <option value="III" selected>Zone III – Moderate (Z = 0.16)</option>
+                        <option value="IV">Zone IV – Severe (Z = 0.24)</option>
+                        <option value="V">Zone V – Very severe (Z = 0.36)</option>
                     </select>
+                    <!-- Explanation of the chosen zone (filled in by script.js) -->
+                    <span id="zoneInfo" class="soil-info"></span>
                 </label>
                 <label class="field">
                     Machine speed in the building (rpm, 0 = none)
                     <input type="number" id="rpm" min="0" step="any" value="0">
+                    <!-- The rpm → Hz conversion (filled in by script.js) -->
+                    <span id="rpmInfo" class="soil-info"></span>
                 </label>
             </div>
+
+            <!-- A fold-out box with the full tables from IS 1893 (Part 1):2016 -->
+            <details class="floor-details">
+                <summary>What do these mean? (tables from IS 1893)</summary>
+
+                <p class="info-title">Soil type: the earthquake danger range</p>
+                <div class="table-wrap">
+                    <table class="info-table">
+                        <tr>
+                            <th>Soil type</th>
+                            <th>Danger range (period)</th>
+                            <th>In frequency</th>
+                        </tr>
+                        <tr>
+                            <td>Hard soil / rock (Type I)</td>
+                            <td>0.10 – 0.40 s</td>
+                            <td>2.50 – 10 Hz</td>
+                        </tr>
+                        <tr>
+                            <td>Medium / stiff soil (Type II)</td>
+                            <td>0.10 – 0.55 s</td>
+                            <td>1.82 – 10 Hz</td>
+                        </tr>
+                        <tr>
+                            <td>Soft soil (Type III)</td>
+                            <td>0.10 – 0.67 s</td>
+                            <td>1.49 – 10 Hz</td>
+                        </tr>
+                    </table>
+                </div>
+                <p class="hint">In this range the code’s design spectrum is at its peak (Sa/g = 2.5), so earthquakes
+                    shake
+                    buildings the hardest. Softer soil gives a wider range, because soft ground also shakes slower
+                    buildings strongly. Frequency = 1 ÷ period.</p>
+
+                <p class="info-title">Seismic zone: how strong earthquakes can be</p>
+                <div class="table-wrap">
+                    <table class="info-table">
+                        <tr>
+                            <th>Zone</th>
+                            <th>Hazard</th>
+                            <th>Zone factor Z</th>
+                            <th>Example cities</th>
+                        </tr>
+                        <tr>
+                            <td>II</td>
+                            <td>Low</td>
+                            <td>0.10</td>
+                            <td>Bengaluru</td>
+                        </tr>
+                        <tr>
+                            <td>III</td>
+                            <td>Moderate</td>
+                            <td>0.16</td>
+                            <td>Mumbai, Chennai</td>
+                        </tr>
+                        <tr>
+                            <td>IV</td>
+                            <td>Severe</td>
+                            <td>0.24</td>
+                            <td>Delhi</td>
+                        </tr>
+                        <tr>
+                            <td>V</td>
+                            <td>Very severe</td>
+                            <td>0.36</td>
+                            <td>Guwahati</td>
+                        </tr>
+                    </table>
+                </div>
+                <p class="hint">Z is the expected peak ground acceleration, as a fraction of g (gravity), for the
+                    strongest
+                    earthquake considered in that zone. For example, Z = 0.36 means about 0.36 g. Check your city’s zone
+                    on the zone map in IS 1893 (Part 1):2016.</p>
+
+                <p class="info-title">Machine speed</p>
+                <p class="hint">rpm ÷ 60 = shakes per second (Hz). Example: a motor at 1440 rpm shakes at 24 Hz.
+                    The app warns if this is within ±20% of any natural frequency of the building
+                    (a common rule of thumb, not a value from the code).</p>
+            </details>
         </section>
 
         <!-- Error messages appear here (for example, a negative mass) -->

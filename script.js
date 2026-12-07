@@ -23,10 +23,28 @@
 // Soil types. "tc" is the corner period (seconds): the design spectrum stays
 // at its peak value (Sa/g = 2.5) for periods between 0.10 s and tc.
 // "slope" is used for longer periods: Sa/g = slope / T.
+// "what", "test" and "examples" are shown under the soil drop-down.
+// N = Standard Penetration Test (SPT) value: engineers hammer a steel tube into
+// the ground and count the blows needed to push it 30 cm. More blows = harder soil.
 const SOILS = {
-    hard: { name: "hard soil / rock", tc: 0.40, slope: 1.00 },
-    medium: { name: "medium / stiff soil", tc: 0.55, slope: 1.36 },
-    soft: { name: "soft soil", tc: 0.67, slope: 1.67 }
+    hard: {
+        name: "hard soil / rock", tc: 0.40, slope: 1.00,
+        what: "Rock, dense gravel, and stiff to hard clay. The ground barely shakes extra during an earthquake.",
+        test: "SPT value N above 30.",
+        examples: "Rocky and hilly areas, well-packed gravel."
+    },
+    medium: {
+        name: "medium / stiff soil", tc: 0.55, slope: 1.36,
+        what: "Firm soils that are neither rock nor soft – the most common type for ordinary buildings.",
+        test: "SPT value N between 10 and 30 (or N above 15 for poorly graded sands).",
+        examples: "Firm sandy or clayey ground in most towns."
+    },
+    soft: {
+        name: "soft soil", tc: 0.67, slope: 1.67,
+        what: "Loose sand and soft clay. It amplifies slow shaking, so more buildings fall in the danger range.",
+        test: "SPT value N below 10.",
+        examples: "Loose filled land, soft clay near rivers, lakes or the coast."
+    }
 };
 
 // Seismic zones and their zone factors (how strong earthquakes can be there)
@@ -337,6 +355,16 @@ function buildFloorTable(floors, mass, stiff) {
     </tr>`;
     }
     $("floorTable").innerHTML = html;
+}
+
+// Shows the explanation of the chosen soil type under the drop-down
+function showSoilInfo() {
+    const soil = SOILS[$("soil").value];
+    $("soilInfo").innerHTML =
+        `<b>What it is:</b> ${soil.what}<br>` +
+        `<b>How engineers identify it:</b> ${soil.test}<br>` +
+        `<b>Examples:</b> ${soil.examples}<br>` +
+        `<b>Danger range:</b> periods 0.10 – ${fmt(soil.tc, 2)} s, which means frequencies ${fmt(1 / soil.tc, 2)} – 10 Hz.`;
 }
 
 // Fills the boxes with one of the sample buildings
@@ -703,6 +731,8 @@ function drawChart() {
    ===================================================================== */
 function start() {
     loadPreset("report");                                    // start with our report example
+    showSoilInfo();                                          // explain the chosen soil type
+    $("soil").addEventListener("change", showSoilInfo);      // update it when the soil changes
 
     $("preset").addEventListener("change", () => {
         loadPreset($("preset").value);
@@ -749,4 +779,44 @@ function start() {
 // Run start() only inside a browser (lets us test the maths separately)
 if (typeof document !== "undefined") {
     start();
+}
+
+
+/* =====================================================================
+   EXTRA PART: DETAILS UNDER THE ZONE AND MACHINE BOXES (Step 2)
+   (The soil box already has its own explanation: see showSoilInfo.)
+   ===================================================================== */
+
+// Example cities for each seismic zone (IS 1893 (Part 1):2016 zone map)
+const ZONE_CITIES = {
+    II: "Bengaluru",
+    III: "Mumbai, Chennai",
+    IV: "Delhi",
+    V: "Guwahati"
+};
+
+// Shows the hazard level, zone factor and example cities of the chosen zone
+function showZoneInfo() {
+    const zoneKey = $("zone").value;
+    const zone = ZONES[zoneKey];
+    $("zoneInfo").innerHTML =
+        `<b>Hazard:</b> ${zone.level}<br>` +
+        `<b>Zone factor Z:</b> ${fmt(zone.factor, 2)} (strongest expected ground shaking ≈ ${fmt(zone.factor, 2)} g)<br>` +
+        `<b>Example cities:</b> ${ZONE_CITIES[zoneKey]}`;
+}
+
+// Shows the rpm → Hz conversion for the machine box
+function showMachineInfo() {
+    const rpm = parseFloat($("rpm").value) || 0;
+    $("rpmInfo").innerHTML = rpm > 0
+        ? `<b>${fmt(rpm, 0)} rpm ÷ 60 = ${fmt(rpm / 60, 2)} Hz.</b> The app warns if this is within ±20% of any natural frequency.`
+        : `<b>No machine:</b> this check is skipped. Example: a motor at 1440 rpm shakes at 24 Hz.`;
+}
+
+// Run them when the page opens and whenever the zone or rpm changes
+if (typeof document !== "undefined") {
+    showZoneInfo();
+    showMachineInfo();
+    $("zone").addEventListener("change", showZoneInfo);
+    $("rpm").addEventListener("input", showMachineInfo);
 }
