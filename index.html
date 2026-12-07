@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<!--
+  =====================================================================
+  EigenShake – The Hidden Heartbeat of Buildings
+  FILE 1 of 3: index.html  →  the STRUCTURE of the app
+  (what boxes, buttons and text appear on the screen)
+
+  The other two files:
+    style.css  → the LOOK (colours, sizes, phone/laptop layout)
+    script.js  → the BRAIN (matrices, eigenvalues, safety check, animation)
+  =====================================================================
+-->
+<html lang="en">
+
+<head>
+    <!-- Lets the page show special symbols like λ, ω and √ correctly -->
+    <meta charset="UTF-8">
+    <!-- Makes the page fit phone screens properly -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EigenShake – The Hidden Heartbeat of Buildings</title>
+    <!-- Connects this page to the LOOK file -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ============ TOP BANNER (title of the app) ============ -->
+    <header class="hero">
+        <div class="container">
+            <p class="eyebrow">Engineering Mathematics Project · Eigenvalues &amp; Eigenvectors</p>
+            <h1>EigenShake</h1>
+            <p class="tagline">The Hidden Heartbeat of Buildings</p>
+            <p class="hero-text">Enter a building’s details. EigenShake finds its natural shaking speeds
+                (eigenvalues) and shaking patterns (eigenvectors), then checks them against
+                India’s earthquake code, IS 1893 (Part 1):2016.</p>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- ============ STEP 1: BUILDING DETAILS ============ -->
+        <section class="card">
+            <h2><span class="step">1</span> Building details</h2>
+
+            <!-- Drop-down list of ready-made sample buildings -->
+            <label class="field">
+                Choose a sample building
+                <select id="preset">
+                    <option value="report">Our report example – 2 floors</option>
+                    <option value="house">3-floor house</option>
+                    <option value="apartment">5-floor apartment</option>
+                    <option value="flexible">Flexible 2-floor (weak columns)</option>
+                    <option value="custom">Custom – type my own values</option>
+                </select>
+            </label>
+
+            <!-- Four main number boxes -->
+            <div class="grid4">
+                <label class="field">
+                    Number of floors (2 to 10)
+                    <input type="number" id="floors" min="2" max="10" step="1" value="2">
+                </label>
+                <label class="field">
+                    Mass of each floor (kg)
+                    <input type="number" id="massAll" min="1" step="any" value="10000">
+                </label>
+                <label class="field">
+                    Column stiffness of each storey (million N/m)
+                    <input type="number" id="stiffAll" min="0.001" step="any" value="20">
+                </label>
+                <label class="field">
+                    Height of each storey (m)
+                    <input type="number" id="storeyH" min="1" step="any" value="3">
+                </label>
+            </div>
+
+            <button id="fillBtn" class="btn btn-secondary" type="button">Fill every floor with these values</button>
+
+            <!-- A fold-out table to change each floor separately -->
+            <details class="floor-details">
+                <summary>Edit each floor separately (optional)</summary>
+                <p class="hint">Floor 1 is the lowest floor. “Stiffness” means the columns <b>below</b> that floor.</p>
+                <div class="table-wrap">
+                    <table id="floorTable"></table>
+                </div>
+            </details>
+        </section>
+
+        <!-- ============ STEP 2: SITE DETAILS ============ -->
+        <section class="card">
+            <h2><span class="step">2</span> Site details</h2>
+            <div class="grid3">
+                <label class="field">
+                    Soil type at the site
+                    <select id="soil">
+                        <option value="hard">Hard soil / rock (Type I)</option>
+                        <option value="medium" selected>Medium / stiff soil (Type II)</option>
+                        <option value="soft">Soft soil (Type III)</option>
+                    </select>
+                </label>
+                <label class="field">
+                    Seismic zone of your city
+                    <select id="zone">
+                        <option value="II">Zone II – Low</option>
+                        <option value="III" selected>Zone III – Moderate</option>
+                        <option value="IV">Zone IV – Severe</option>
+                        <option value="V">Zone V – Very severe</option>
+                    </select>
+                </label>
+                <label class="field">
+                    Machine speed in the building (rpm, 0 = none)
+                    <input type="number" id="rpm" min="0" step="any" value="0">
+                </label>
+            </div>
+        </section>
+
+        <!-- Error messages appear here (for example, a negative mass) -->
+        <p id="errorBox" class="error" hidden></p>
+
+        <!-- The main button -->
+        <button id="checkBtn" class="btn btn-primary" type="button">Check my building</button>
+
+        <!-- ============ RESULTS (hidden until the button is pressed) ============ -->
+        <div id="results" hidden>
+
+            <!-- What-if slider: makes all columns weaker or stronger -->
+            <section class="card">
+                <h2><span class="step">3</span> What if the columns were stronger or weaker?</h2>
+                <label class="field">
+                    <span>Column strength: <b id="scaleLabel">×1.00</b> (1.00 = as you entered)</span>
+                    <input type="range" id="stiffScale" min="0.25" max="4" step="0.05" value="1">
+                </label>
+                <p class="hint">Move the slider and watch the frequencies change instantly. Stronger columns = higher
+                    frequency; weaker = lower.</p>
+            </section>
+
+            <!-- Big SAFE / WARNING box -->
+            <section id="verdict" class="verdict"></section>
+
+            <!-- Table of eigenvalues, frequencies and eigenvectors -->
+            <section class="card">
+                <h2>Results: eigenvalues and eigenvectors</h2>
+                <div class="table-wrap">
+                    <table id="resultsTable" class="results-table"></table>
+                </div>
+            </section>
+
+            <!-- Two pictures side by side on laptops, one below the other on phones -->
+            <div class="grid2">
+                <section class="card">
+                    <h2>How the building sways</h2>
+                    <div id="modeButtons" class="mode-buttons"></div>
+                    <canvas id="swayCanvas" class="canvas"
+                        aria-label="Animation of the building swaying in the chosen mode"></canvas>
+                    <p id="swayCaption" class="hint"></p>
+                </section>
+                <section class="card">
+                    <h2>Earthquake danger range</h2>
+                    <canvas id="chartCanvas" class="canvas"
+                        aria-label="Chart of the earthquake danger range with the building's frequencies marked"></canvas>
+                    <p id="chartCaption" class="hint"></p>
+                </section>
+            </div>
+
+            <!-- Step-by-step maths, like in our handbook -->
+            <section class="card">
+                <h2>The maths, step by step</h2>
+                <div id="mathsBox"></div>
+            </section>
+
+            <!-- Comparison with the quick formula in IS 1893 -->
+            <section class="card">
+                <h2>Sanity check with India’s earthquake code</h2>
+                <div id="codeCheck"></div>
+            </section>
+        </div>
+
+        <!-- ============ HONEST LIMITS ============ -->
+        <footer class="footer">
+            <p><b>Please note:</b> EigenShake is an educational tool. It uses a simple model
+                (rigid floors, sideways movement only, no damping) and only the peak range of
+                the IS 1893 (Part 1):2016 design spectrum. It cannot predict when an earthquake
+                will happen and it does not certify real buildings.</p>
+            <p>Made by a team of 10 · 1st Semester B.Tech · Jain College of Engineering</p>
+        </footer>
+    </main>
+
+    <!-- Connects this page to the BRAIN file (keep this line at the very end) -->
+    <script src="script.js"></script>
+</body>
+
+</html>

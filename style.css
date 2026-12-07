@@ -1,0 +1,442 @@
+/*
+  =====================================================================
+  EigenShake – FILE 2 of 3: style.css  →  the LOOK of the app
+  Colours, sizes, spacing, and how the page changes on phones vs laptops.
+  =====================================================================
+*/
+
+/* ---------- 1. COLOURS (change them here and the whole app updates) ---------- */
+:root {
+    --navy: #14213D;
+    /* dark blue: headings, banner */
+    --cream: #F6F3EC;
+    /* page background */
+    --card: #FCFAF5;
+    /* background of each white box */
+    --border: #E2DACB;
+    /* thin lines around boxes */
+    --text: #4A5568;
+    /* normal text */
+    --orange: #C24A17;
+    /* warnings and highlights */
+    --orange-light: #FBE7DC;
+    --blue: #2B6CB0;
+    /* floors in the animation, buttons */
+    --green: #1E7A4C;
+    /* SAFE colour */
+    --green-light: #E3F3EA;
+}
+
+/* ---------- 2. BASIC PAGE SETTINGS ---------- */
+* {
+    box-sizing: border-box;
+}
+
+/* makes widths easier to calculate */
+
+body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--text);
+    /* System fonts: already on every phone and laptop, so no internet is needed */
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.55;
+}
+
+.container {
+    max-width: 1100px;
+    /* the page never gets too wide on big screens */
+    margin: 0 auto;
+    /* centres the page */
+    padding: 0 20px;
+}
+
+h1,
+h2 {
+    color: var(--navy);
+    line-height: 1.2;
+}
+
+h2 {
+    font-size: 1.3rem;
+    margin: 0 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+b {
+    color: var(--navy);
+}
+
+/* ---------- 3. TOP BANNER ---------- */
+.hero {
+    background: var(--navy);
+    color: #C9D3E3;
+    padding: 48px 0 40px;
+    margin-bottom: 28px;
+}
+
+.hero h1 {
+    color: var(--cream);
+    font-size: 3rem;
+    margin: 4px 0;
+}
+
+.eyebrow {
+    color: #F28C5B;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 0;
+}
+
+.tagline {
+    color: #F28C5B;
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0 0 12px;
+}
+
+.hero-text {
+    max-width: 720px;
+    margin: 0;
+}
+
+/* ---------- 4. WHITE BOXES ("cards") ---------- */
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.step {
+    /* the round number badge in each heading */
+    background: var(--orange);
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex: none;
+}
+
+/* ---------- 5. INPUT BOXES, DROP-DOWNS AND SLIDER ---------- */
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 14px;
+}
+
+input[type="number"],
+select {
+    font: inherit;
+    font-weight: 400;
+    padding: 10px 12px;
+    border: 1px solid #C9BFAE;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--navy);
+    width: 100%;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--orange);
+}
+
+/* Layout grids: several boxes side by side on laptops */
+.grid4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.grid2 .card {
+    margin-bottom: 0;
+}
+
+.grid2 {
+    margin-bottom: 24px;
+}
+
+.hint {
+    font-size: 0.9rem;
+    color: #5F6B7D;
+    margin: 6px 0 0;
+}
+
+.floor-details {
+    margin-top: 16px;
+}
+
+.floor-details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--blue);
+}
+
+/* ---------- 6. BUTTONS ---------- */
+.btn {
+    font: inherit;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 22px;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: var(--orange);
+    color: #fff;
+    width: 100%;
+    font-size: 1.15rem;
+    padding: 16px;
+    margin-bottom: 24px;
+}
+
+.btn-primary:hover {
+    background: #A63E12;
+}
+
+.btn-secondary {
+    background: #E9E2D3;
+    color: var(--navy);
+}
+
+.btn-secondary:hover {
+    background: #DDD3C0;
+}
+
+/* ---------- 7. TABLES ---------- */
+.table-wrap {
+    overflow-x: auto;
+}
+
+/* wide tables scroll sideways on phones */
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th {
+    background: var(--navy);
+    color: var(--cream);
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+}
+
+td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--navy);
+}
+
+td input {
+    min-width: 110px;
+}
+
+.tag {
+    /* small coloured label inside the table */
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tag.danger {
+    background: var(--orange-light);
+    color: var(--orange);
+}
+
+.tag.ok {
+    background: var(--green-light);
+    color: var(--green);
+}
+
+/* ---------- 8. SAFE / WARNING BOX ---------- */
+.verdict {
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    border: 2px solid;
+}
+
+.verdict h2 {
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+}
+
+.verdict ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.verdict li {
+    margin-bottom: 6px;
+}
+
+.verdict.safe {
+    background: var(--green-light);
+    border-color: var(--green);
+}
+
+.verdict.safe h2 {
+    color: var(--green);
+}
+
+.verdict.warning {
+    background: var(--orange-light);
+    border-color: var(--orange);
+}
+
+.verdict.warning h2 {
+    color: var(--orange);
+}
+
+/* ---------- 9. ANIMATION AND CHART ---------- */
+.canvas {
+    width: 100%;
+    height: 320px;
+    display: block;
+    background: var(--cream);
+    border-radius: 12px;
+}
+
+.mode-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.mode-buttons button {
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--blue);
+    background: #fff;
+    color: var(--blue);
+    cursor: pointer;
+}
+
+.mode-buttons button.active {
+    background: var(--blue);
+    color: #fff;
+}
+
+/* ---------- 10. MATHS SECTION ---------- */
+.matrix-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-bottom: 16px;
+}
+
+.matrix-block p {
+    margin: 0 0 6px;
+    font-weight: 700;
+    color: var(--orange);
+}
+
+.matrix {
+    border-left: 3px solid var(--navy);
+    border-right: 3px solid var(--navy);
+    border-radius: 8px;
+    padding: 6px 10px;
+    width: auto;
+}
+
+.matrix td {
+    border: none;
+    padding: 4px 10px;
+    text-align: right;
+    font-family: Consolas, "Courier New", monospace;
+}
+
+.math-line {
+    font-family: Consolas, "Courier New", monospace;
+    background: #F1EADC;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin: 6px 0;
+    color: var(--navy);
+    overflow-x: auto;
+}
+
+/* ---------- 11. ERRORS AND FOOTER ---------- */
+.error {
+    background: var(--orange-light);
+    color: var(--orange);
+    border: 1px solid var(--orange);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-weight: 600;
+}
+
+.footer {
+    font-size: 0.9rem;
+    padding: 8px 0 40px;
+}
+
+/* ---------- 12. PHONE LAYOUT ----------
+   When the screen is narrower than 760px (phones),
+   boxes stack one below the other instead of side by side. */
+@media (max-width: 760px) {
+
+    .grid4,
+    .grid3,
+    .grid2 {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 2.3rem;
+    }
+
+    .tagline {
+        font-size: 1.2rem;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    .canvas {
+        height: 280px;
+    }
+}
+
+/* Medium screens (tablets): 2 boxes per row */
+@media (min-width: 761px) and (max-width: 980px) {
+    .grid4 {
+        grid-template-columns: 1fr 1fr;
+    }
+}
