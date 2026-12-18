@@ -11,268 +11,227 @@
   =====================================================================
 -->
 <html lang="en">
-
 <head>
-    <!-- Lets the page show special symbols like λ, ω and √ correctly -->
-    <meta charset="UTF-8">
-    <!-- Makes the page fit phone screens properly -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EigenShake – The Hidden Heartbeat of Buildings</title>
-    <!-- Connects this page to the LOOK file -->
-    <link rel="stylesheet" href="style.css">
+  <!-- Lets the page show special symbols like λ, ω and √ correctly -->
+  <meta charset="UTF-8">
+  <!-- Makes the page fit phone screens properly -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EigenShake – The Hidden Heartbeat of Buildings</title>
+  <!-- Connects this page to the LOOK file -->
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <!-- ============ TOP BANNER (title of the app) ============ -->
-    <header class="hero">
-        <div class="container">
-            <p class="eyebrow">Engineering Mathematics Project · Eigenvalues &amp; Eigenvectors</p>
-            <h1>EigenShake</h1>
-            <p class="tagline">The Hidden Heartbeat of Buildings</p>
-            <p class="hero-text">Enter a building’s details. EigenShake finds its natural shaking speeds
-                (eigenvalues) and shaking patterns (eigenvectors), then checks them against
-                India’s earthquake code, IS 1893 (Part 1):2016.</p>
+  <!-- ============ TOP BANNER (title of the app) ============ -->
+  <header class="hero">
+    <div class="container">
+      <p class="eyebrow">Engineering Mathematics Project · Eigenvalues &amp; Eigenvectors</p>
+      <h1>EigenShake</h1>
+      <p class="tagline">The Hidden Heartbeat of Buildings</p>
+      <p class="hero-text">Enter a building’s details. EigenShake finds its natural shaking speeds
+        (eigenvalues) and shaking patterns (eigenvectors), then checks them against
+        India’s earthquake code, IS 1893 (Part 1):2016.</p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ============ STEP 1: BUILDING DETAILS ============ -->
+    <section class="card">
+      <h2><span class="step">1</span> Building details</h2>
+
+      <!-- Drop-down list of ready-made sample buildings -->
+      <label class="field">
+        Choose a sample building
+        <select id="preset">
+          <option value="report">Our report example – 2 floors</option>
+          <option value="house">3-floor house</option>
+          <option value="apartment">5-floor apartment</option>
+          <option value="flexible">Flexible 2-floor (weak columns)</option>
+          <option value="softstorey">Soft-storey 3-floor (weak ground floor)</option>
+          <option value="custom">Custom – type my own values</option>
+        </select>
+      </label>
+
+      <!-- Four main number boxes -->
+      <div class="grid4">
+        <label class="field">
+          Number of floors (2 to 10)
+          <input type="number" id="floors" min="2" max="10" step="1" value="2">
+        </label>
+        <label class="field">
+          Mass of each floor (kg)
+          <input type="number" id="massAll" min="1" step="any" value="10000">
+        </label>
+        <label class="field">
+          Column stiffness of each storey (million N/m)
+          <input type="number" id="stiffAll" min="0.001" step="any" value="20">
+        </label>
+        <label class="field">
+          Height of each storey (m)
+          <input type="number" id="storeyH" min="1" step="any" value="3">
+        </label>
+      </div>
+
+      <button id="fillBtn" class="btn btn-secondary" type="button">Fill every floor with these values</button>
+
+      <!-- A fold-out table to change each floor separately -->
+      <details class="floor-details" id="floorDetails">
+        <summary>Edit each floor separately (optional)</summary>
+        <p class="hint">Floor 1 is the lowest floor. “Stiffness” means the columns <b>below</b> that floor.</p>
+        <div class="table-wrap">
+          <table id="floorTable"></table>
         </div>
-    </header>
+      </details>
+    </section>
 
-    <main class="container">
+    <!-- ============ STEP 2: SITE DETAILS ============ -->
+    <section class="card">
+      <h2><span class="step">2</span> Site details</h2>
+      <div class="grid3">
+        <label class="field">
+          Soil type at the site
+          <select id="soil">
+            <option value="hard">Hard soil / rock (Type I) · 2.50–10 Hz</option>
+            <option value="medium" selected>Medium / stiff soil (Type II) · 1.82–10 Hz</option>
+            <option value="soft">Soft soil (Type III) · 1.49–10 Hz</option>
+          </select>
+          <!-- Explanation of the chosen soil type (filled in by script.js) -->
+          <span id="soilInfo" class="soil-info"></span>
+        </label>
+        <label class="field">
+          Seismic zone of your city
+          <select id="zone">
+            <option value="II">Zone II – Low (Z = 0.10)</option>
+            <option value="III" selected>Zone III – Moderate (Z = 0.16)</option>
+            <option value="IV">Zone IV – Severe (Z = 0.24)</option>
+            <option value="V">Zone V – Very severe (Z = 0.36)</option>
+          </select>
+          <!-- Explanation of the chosen zone (filled in by script.js) -->
+          <span id="zoneInfo" class="soil-info"></span>
+        </label>
+        <label class="field">
+          Machine speed in the building (rpm, 0 = none)
+          <input type="number" id="rpm" min="0" step="any" value="0">
+          <!-- The rpm → Hz conversion (filled in by script.js) -->
+          <span id="rpmInfo" class="soil-info"></span>
+        </label>
+      </div>
 
-        <!-- ============ STEP 1: BUILDING DETAILS ============ -->
-        <section class="card">
-            <h2><span class="step">1</span> Building details</h2>
+      <!-- A fold-out box with the full tables from IS 1893 (Part 1):2016 -->
+      <details class="floor-details">
+        <summary>What do these mean? (tables from IS 1893)</summary>
 
-            <!-- Drop-down list of ready-made sample buildings -->
-            <label class="field">
-                Choose a sample building
-                <select id="preset">
-                    <option value="report">Our report example – 2 floors</option>
-                    <option value="house">3-floor house</option>
-                    <option value="apartment">5-floor apartment</option>
-                    <option value="flexible">Flexible 2-floor (weak columns)</option>
-                    <option value="custom">Custom – type my own values</option>
-                </select>
-            </label>
-
-            <!-- Four main number boxes -->
-            <div class="grid4">
-                <label class="field">
-                    Number of floors (2 to 10)
-                    <input type="number" id="floors" min="2" max="10" step="1" value="2">
-                </label>
-                <label class="field">
-                    Mass of each floor (kg)
-                    <input type="number" id="massAll" min="1" step="any" value="10000">
-                </label>
-                <label class="field">
-                    Column stiffness of each storey (million N/m)
-                    <input type="number" id="stiffAll" min="0.001" step="any" value="20">
-                </label>
-                <label class="field">
-                    Height of each storey (m)
-                    <input type="number" id="storeyH" min="1" step="any" value="3">
-                </label>
-            </div>
-
-            <button id="fillBtn" class="btn btn-secondary" type="button">Fill every floor with these values</button>
-
-            <!-- A fold-out table to change each floor separately -->
-            <details class="floor-details">
-                <summary>Edit each floor separately (optional)</summary>
-                <p class="hint">Floor 1 is the lowest floor. “Stiffness” means the columns <b>below</b> that floor.</p>
-                <div class="table-wrap">
-                    <table id="floorTable"></table>
-                </div>
-            </details>
-        </section>
-
-        <!-- ============ STEP 2: SITE DETAILS ============ -->
-        <section class="card">
-            <h2><span class="step">2</span> Site details</h2>
-            <div class="grid3">
-                <label class="field">
-                    Soil type at the site
-                    <select id="soil">
-                        <option value="hard">Hard soil / rock (Type I) · 2.50–10 Hz</option>
-                        <option value="medium" selected>Medium / stiff soil (Type II) · 1.82–10 Hz</option>
-                        <option value="soft">Soft soil (Type III) · 1.49–10 Hz</option>
-                    </select>
-                    <!-- Explanation of the chosen soil type (filled in by script.js) -->
-                    <span id="soilInfo" class="soil-info"></span>
-                </label>
-                <label class="field">
-                    Seismic zone of your city
-                    <select id="zone">
-                        <option value="II">Zone II – Low (Z = 0.10)</option>
-                        <option value="III" selected>Zone III – Moderate (Z = 0.16)</option>
-                        <option value="IV">Zone IV – Severe (Z = 0.24)</option>
-                        <option value="V">Zone V – Very severe (Z = 0.36)</option>
-                    </select>
-                    <!-- Explanation of the chosen zone (filled in by script.js) -->
-                    <span id="zoneInfo" class="soil-info"></span>
-                </label>
-                <label class="field">
-                    Machine speed in the building (rpm, 0 = none)
-                    <input type="number" id="rpm" min="0" step="any" value="0">
-                    <!-- The rpm → Hz conversion (filled in by script.js) -->
-                    <span id="rpmInfo" class="soil-info"></span>
-                </label>
-            </div>
-
-            <!-- A fold-out box with the full tables from IS 1893 (Part 1):2016 -->
-            <details class="floor-details">
-                <summary>What do these mean? (tables from IS 1893)</summary>
-
-                <p class="info-title">Soil type: the earthquake danger range</p>
-                <div class="table-wrap">
-                    <table class="info-table">
-                        <tr>
-                            <th>Soil type</th>
-                            <th>Danger range (period)</th>
-                            <th>In frequency</th>
-                        </tr>
-                        <tr>
-                            <td>Hard soil / rock (Type I)</td>
-                            <td>0.10 – 0.40 s</td>
-                            <td>2.50 – 10 Hz</td>
-                        </tr>
-                        <tr>
-                            <td>Medium / stiff soil (Type II)</td>
-                            <td>0.10 – 0.55 s</td>
-                            <td>1.82 – 10 Hz</td>
-                        </tr>
-                        <tr>
-                            <td>Soft soil (Type III)</td>
-                            <td>0.10 – 0.67 s</td>
-                            <td>1.49 – 10 Hz</td>
-                        </tr>
-                    </table>
-                </div>
-                <p class="hint">In this range the code’s design spectrum is at its peak (Sa/g = 2.5), so earthquakes
-                    shake
-                    buildings the hardest. Softer soil gives a wider range, because soft ground also shakes slower
-                    buildings strongly. Frequency = 1 ÷ period.</p>
-
-                <p class="info-title">Seismic zone: how strong earthquakes can be</p>
-                <div class="table-wrap">
-                    <table class="info-table">
-                        <tr>
-                            <th>Zone</th>
-                            <th>Hazard</th>
-                            <th>Zone factor Z</th>
-                            <th>Example cities</th>
-                        </tr>
-                        <tr>
-                            <td>II</td>
-                            <td>Low</td>
-                            <td>0.10</td>
-                            <td>Bengaluru</td>
-                        </tr>
-                        <tr>
-                            <td>III</td>
-                            <td>Moderate</td>
-                            <td>0.16</td>
-                            <td>Mumbai, Chennai</td>
-                        </tr>
-                        <tr>
-                            <td>IV</td>
-                            <td>Severe</td>
-                            <td>0.24</td>
-                            <td>Delhi</td>
-                        </tr>
-                        <tr>
-                            <td>V</td>
-                            <td>Very severe</td>
-                            <td>0.36</td>
-                            <td>Guwahati</td>
-                        </tr>
-                    </table>
-                </div>
-                <p class="hint">Z is the expected peak ground acceleration, as a fraction of g (gravity), for the
-                    strongest
-                    earthquake considered in that zone. For example, Z = 0.36 means about 0.36 g. Check your city’s zone
-                    on the zone map in IS 1893 (Part 1):2016.</p>
-
-                <p class="info-title">Machine speed</p>
-                <p class="hint">rpm ÷ 60 = shakes per second (Hz). Example: a motor at 1440 rpm shakes at 24 Hz.
-                    The app warns if this is within ±20% of any natural frequency of the building
-                    (a common rule of thumb, not a value from the code).</p>
-            </details>
-        </section>
-
-        <!-- Error messages appear here (for example, a negative mass) -->
-        <p id="errorBox" class="error" hidden></p>
-
-        <!-- The main button -->
-        <button id="checkBtn" class="btn btn-primary" type="button">Check my building</button>
-
-        <!-- ============ RESULTS (hidden until the button is pressed) ============ -->
-        <div id="results" hidden>
-
-            <!-- What-if slider: makes all columns weaker or stronger -->
-            <section class="card">
-                <h2><span class="step">3</span> What if the columns were stronger or weaker?</h2>
-                <label class="field">
-                    <span>Column strength: <b id="scaleLabel">×1.00</b> (1.00 = as you entered)</span>
-                    <input type="range" id="stiffScale" min="0.25" max="4" step="0.05" value="1">
-                </label>
-                <p class="hint">Move the slider and watch the frequencies change instantly. Stronger columns = higher
-                    frequency; weaker = lower.</p>
-            </section>
-
-            <!-- Big SAFE / WARNING box -->
-            <section id="verdict" class="verdict"></section>
-
-            <!-- Table of eigenvalues, frequencies and eigenvectors -->
-            <section class="card">
-                <h2>Results: eigenvalues and eigenvectors</h2>
-                <div class="table-wrap">
-                    <table id="resultsTable" class="results-table"></table>
-                </div>
-            </section>
-
-            <!-- Two pictures side by side on laptops, one below the other on phones -->
-            <div class="grid2">
-                <section class="card">
-                    <h2>How the building sways</h2>
-                    <div id="modeButtons" class="mode-buttons"></div>
-                    <canvas id="swayCanvas" class="canvas"
-                        aria-label="Animation of the building swaying in the chosen mode"></canvas>
-                    <p id="swayCaption" class="hint"></p>
-                </section>
-                <section class="card">
-                    <h2>Earthquake danger range</h2>
-                    <canvas id="chartCanvas" class="canvas"
-                        aria-label="Chart of the earthquake danger range with the building's frequencies marked"></canvas>
-                    <p id="chartCaption" class="hint"></p>
-                </section>
-            </div>
-
-            <!-- Step-by-step maths, like in our handbook -->
-            <section class="card">
-                <h2>The maths, step by step</h2>
-                <div id="mathsBox"></div>
-            </section>
-
-            <!-- Comparison with the quick formula in IS 1893 -->
-            <section class="card">
-                <h2>Sanity check with India’s earthquake code</h2>
-                <div id="codeCheck"></div>
-            </section>
+        <p class="info-title">Soil type: the earthquake danger range</p>
+        <div class="table-wrap">
+          <table class="info-table">
+            <tr><th>Soil type</th><th>Danger range (period)</th><th>In frequency</th></tr>
+            <tr><td>Hard soil / rock (Type I)</td><td>0.10 – 0.40 s</td><td>2.50 – 10 Hz</td></tr>
+            <tr><td>Medium / stiff soil (Type II)</td><td>0.10 – 0.55 s</td><td>1.82 – 10 Hz</td></tr>
+            <tr><td>Soft soil (Type III)</td><td>0.10 – 0.67 s</td><td>1.49 – 10 Hz</td></tr>
+          </table>
         </div>
+        <p class="hint">In this range the code’s design spectrum is at its peak (Sa/g = 2.5), so earthquakes shake
+          buildings the hardest. Softer soil gives a wider range, because soft ground also shakes slower
+          buildings strongly. Frequency = 1 ÷ period.</p>
 
-        <!-- ============ HONEST LIMITS ============ -->
-        <footer class="footer">
-            <p><b>Please note:</b> EigenShake is an educational tool. It uses a simple model
-                (rigid floors, sideways movement only, no damping) and only the peak range of
-                the IS 1893 (Part 1):2016 design spectrum. It cannot predict when an earthquake
-                will happen and it does not certify real buildings.</p>
-            <p>Made by a team of 10 · 1st Semester B.Tech · Jain College of Engineering</p>
-        </footer>
-    </main>
+        <p class="info-title">Seismic zone: how strong earthquakes can be</p>
+        <div class="table-wrap">
+          <table class="info-table">
+            <tr><th>Zone</th><th>Hazard</th><th>Zone factor Z</th><th>Example cities</th></tr>
+            <tr><td>II</td><td>Low</td><td>0.10</td><td>Bengaluru</td></tr>
+            <tr><td>III</td><td>Moderate</td><td>0.16</td><td>Mumbai, Chennai</td></tr>
+            <tr><td>IV</td><td>Severe</td><td>0.24</td><td>Delhi</td></tr>
+            <tr><td>V</td><td>Very severe</td><td>0.36</td><td>Guwahati</td></tr>
+          </table>
+        </div>
+        <p class="hint">Z is the expected peak ground acceleration, as a fraction of g (gravity), for the strongest
+          earthquake considered in that zone. For example, Z = 0.36 means about 0.36 g. Check your city’s zone
+          on the zone map in IS 1893 (Part 1):2016.</p>
 
-    <!-- Connects this page to the BRAIN file (keep this line at the very end) -->
-    <script src="script.js"></script>
+        <p class="info-title">Machine speed</p>
+        <p class="hint">rpm ÷ 60 = shakes per second (Hz). Example: a motor at 1440 rpm shakes at 24 Hz.
+          The app warns if this is within ±20% of any natural frequency of the building
+          (a common rule of thumb, not a value from the code).</p>
+      </details>
+    </section>
+
+    <!-- Error messages appear here (for example, a negative mass) -->
+    <p id="errorBox" class="error" hidden></p>
+
+    <!-- The main button -->
+    <button id="checkBtn" class="btn btn-primary" type="button">Check my building</button>
+
+    <!-- ============ RESULTS (hidden until the button is pressed) ============ -->
+    <div id="results" hidden>
+
+      <!-- What-if slider: makes all columns weaker or stronger -->
+      <section class="card">
+        <h2><span class="step">3</span> What if the columns were stronger or weaker?</h2>
+        <label class="field">
+          <span>Column strength: <b id="scaleLabel">×1.00</b> (1.00 = as you entered)</span>
+          <input type="range" id="stiffScale" min="0.25" max="4" step="0.05" value="1">
+        </label>
+        <p class="hint">Move the slider and watch the frequencies change instantly. Stronger columns = higher frequency; weaker = lower.</p>
+      </section>
+
+      <!-- Big SAFE / WARNING box -->
+      <section id="verdict" class="verdict"></section>
+
+      <!-- Table of eigenvalues, frequencies and eigenvectors -->
+      <section class="card">
+        <h2>Results: eigenvalues and eigenvectors</h2>
+        <div class="table-wrap">
+          <table id="resultsTable" class="results-table"></table>
+        </div>
+      </section>
+
+      <!-- Two pictures side by side on laptops, one below the other on phones -->
+      <div class="grid2">
+        <section class="card">
+          <h2>How the building sways</h2>
+          <div id="modeButtons" class="mode-buttons"></div>
+          <canvas id="swayCanvas" class="canvas" aria-label="Animation of the building swaying in the chosen mode"></canvas>
+          <p id="swayCaption" class="hint"></p>
+        </section>
+        <section class="card">
+          <h2>Earthquake danger range</h2>
+          <canvas id="chartCanvas" class="canvas" aria-label="Chart of the earthquake danger range with the building's frequencies marked"></canvas>
+          <p id="chartCaption" class="hint"></p>
+        </section>
+      </div>
+
+      <!-- Step-by-step maths, like in our handbook -->
+      <section class="card">
+        <h2>The maths, step by step</h2>
+        <div id="mathsBox"></div>
+
+        <!-- Extra handbook maths, hidden until someone clicks it (filled in by script.js) -->
+        <details class="floor-details">
+          <summary>Show more maths: eigenvectors by hand, orthogonality and D = P⁻¹AP</summary>
+          <div id="extraMaths"></div>
+        </details>
+      </section>
+
+      <!-- Comparison with the quick formula in IS 1893 -->
+      <section class="card">
+        <h2>Sanity check with India’s earthquake code</h2>
+        <div id="codeCheck"></div>
+      </section>
+    </div>
+
+    <!-- ============ HONEST LIMITS ============ -->
+    <footer class="footer">
+      <p><b>Please note:</b> EigenShake is an educational tool. It uses a simple model
+        (rigid floors, sideways movement only, no damping) and only the peak range of
+        the IS 1893 (Part 1):2016 design spectrum. It cannot predict when an earthquake
+        will happen and it does not certify real buildings.</p>
+      <p>Made by a team of 8 · 1st Semester B.Tech · Jain College of Engineering</p>
+    </footer>
+  </main>
+
+  <!-- Connects this page to the BRAIN file (keep this line at the very end) -->
+  <script src="script.js"></script>
 </body>
-
 </html>
